@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Runs the Zigbee2MQTT extension in tests/test_zigbee2mqtt_extension.py",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

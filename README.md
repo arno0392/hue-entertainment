@@ -146,6 +146,45 @@ await session.stop()  # restores the captured state
 - When the stream is lost (ZHA restarts the stack, the connection drops, frames stop arriving),
   `is_streaming` turns False and the caller restarts or stops, as with `EntertainmentSession`.
 
+### Zigbee2MQTT backend
+
+Hue lights paired with [Zigbee2MQTT](https://www.zigbee2mqtt.io/) work the same way, through an
+external extension that ships with this package
+(`hue_entertainment/zigbee/zigbee2mqtt_extension/hue-entertainment-bridge.mjs`). The extension runs
+inside Zigbee2MQTT and serves the part of Ziggurat's websocket protocol the session uses (Hello,
+SendUnicast, ReceivedAps, DeviceJoined) on port 9999, so `ZigbeeEntertainmentSession` streams to it
+unchanged. On the same port, `GET /devices` lists the Hue lights with their current network address.
+
+1. Copy the extension to `<zigbee2mqtt data>/external_extensions/` (or paste
+   `hue_entertainment.zigbee.zigbee2mqtt.extension_source()` in Zigbee2MQTT's frontend under
+   Settings > Dev console > External extensions), then restart Zigbee2MQTT. Set `ALLOWED_CLIENTS`
+   at the top of the file to the address of the machine that streams.
+2. Find the lights and stream:
+
+```python
+from hue_entertainment import ZigbeeEntertainmentSession, ZigbeeLight
+from hue_entertainment.zigbee.zigbee2mqtt import list_lights, normalize_url
+
+url = normalize_url("192.168.1.20")  # ws://192.168.1.20:9999
+found = [light for light in await list_lights(url) if light.entertainment]
+lights = [
+    ZigbeeLight(channel_id=i, ieee=light.ieee, nwk=light.nwk, name=light.name)
+    for i, light in enumerate(found)
+]
+session = ZigbeeEntertainmentSession(url, lights)
+```
+
+The network address of a light can change when it rejoins: read the list again before each start.
+
+- The extension only sends unicasts to endpoint 11 of Philips/Signify devices: no ZDO, no broadcast,
+  no other device. Hosts outside `ALLOWED_CLIENTS` are disconnected before anything they send is
+  read; an empty list allows any host and logs a warning.
+- Per connection: 2 clients at a time, 16 sends in flight, 100 sends per second (burst 100), well
+  above what the session uses; extra sends are confirmed as failed without going on air.
+- On a Z-Stack coordinator the frames go out as raw AF data requests (no queue, no retries, as a
+  real-time stream needs), with transaction ids taken from Zigbee2MQTT's own counter. Other
+  adapters go through a generic path that is not tested on hardware.
+
 ## API
 
 - **`HueEntertainmentAPI(host, app_key=None)`** — low-level CLIP v2 wrapper:
@@ -165,7 +204,11 @@ await session.stop()  # restores the captured state
   client streams to one of the lights.
 - **`hue_entertainment.zigbee.read_segment_counts(url, nwks)`** — the gradient segment count per
   light (1 for a light without segments; lights that do not answer are left out).
-- **Models** — `EntertainmentArea`, `LightChannel`, `LightColorCommand`, `ZigbeeLight`.
+- **`hue_entertainment.zigbee.zigbee2mqtt`** — the Zigbee2MQTT backend: `normalize_url(value)`,
+  `list_lights(url, *, session=None, timeout=10.0)` (raises `ZigguratError` when the extension is
+  unreachable), `extension_source()` and `EXTENSION_PATH`.
+- **Models** — `EntertainmentArea`, `LightChannel`, `LightColorCommand`, `ZigbeeLight`,
+  `Zigbee2MqttLight`.
 
 `LightColorCommand` carries 16-bit RGB; in the default RGB mode the encoder emits the
 duplicated-byte HueStream v2 format and lets the bridge gamut-map per light.

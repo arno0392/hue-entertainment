@@ -48,7 +48,7 @@ platforms = ["any"]
 zip-safe = false
 
 [tool.setuptools.package-data]
-hue_entertainment = ["py.typed"]
+hue_entertainment = ["py.typed", "zigbee/zigbee2mqtt_extension/*.mjs"]
 
 [tool.setuptools.packages.find]
 include = ["hue_entertainment*"]
