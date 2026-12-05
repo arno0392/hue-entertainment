@@ -1,11 +1,11 @@
 """
 Zigbee2MQTT backend: Hue lights paired with Zigbee2MQTT instead of ZHA.
 
-The Hue entertainment extension (``zigbee2mqtt_extension/hue-entertainment-bridge.mjs``, shipped
-with this package) runs inside Zigbee2MQTT. It serves the subset of Ziggurat's websocket protocol
-that :class:`ZigbeeEntertainmentSession` uses, so the session streams to the extension's URL
-unchanged. On the same port, the extension lists the Hue lights with their current network
-address over HTTP; this module reads that list.
+The Hue entertainment extension for Zigbee2MQTT (:data:`EXTENSION_URL`, installed by the user)
+runs inside Zigbee2MQTT. It serves the subset of Ziggurat's websocket protocol that
+:class:`ZigbeeEntertainmentSession` uses, so the session streams to the extension's URL unchanged.
+On the same port, the extension lists the Hue lights with their current network address over
+HTTP; this module reads that list.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Final
 from urllib.parse import urlsplit
 
@@ -22,9 +21,8 @@ import aiohttp
 from .ziggurat import ZigguratError
 
 DEFAULT_PORT: Final[int] = 9999
-EXTENSION_PATH: Final[Path] = (
-    Path(__file__).parent / "zigbee2mqtt_extension" / "hue-entertainment-bridge.mjs"
-)
+# Where users get the extension, to show them when it is missing.
+EXTENSION_URL: Final[str] = "https://github.com/arno0392/zigbee2mqtt-hue-entertainment"
 
 REQUEST_TIMEOUT_S: Final[float] = 10.0
 _IEEE_HEX_DIGITS: Final[int] = 16
@@ -92,7 +90,8 @@ async def list_lights(
     :param url: Websocket URL of the extension, as :func:`normalize_url` returns it.
     :param session: aiohttp session to use; a temporary one is created when omitted.
     :param timeout: Seconds to wait for the list.
-    :raises ZigguratError: When the extension can not be reached or answers garbage.
+    :raises ZigguratError: When the extension can not be reached (for example when it is not
+        installed, or Zigbee2MQTT was not restarted after installing it) or answers garbage.
     """
     devices_url = _devices_url(url)
     try:
@@ -111,11 +110,6 @@ async def list_lights(
         raise ZigguratError(msg)
     lights = [light for item in payload if (light := _parse_light(item)) is not None]
     return sorted(lights, key=lambda light: light.name.casefold())
-
-
-def extension_source() -> str:
-    """Return the source of the Zigbee2MQTT extension, to install or offer for download."""
-    return EXTENSION_PATH.read_text(encoding="utf-8")
 
 
 async def _fetch(session: aiohttp.ClientSession, devices_url: str) -> Any:

@@ -9,12 +9,7 @@ import pytest
 from aiohttp import web
 
 from hue_entertainment.zigbee import Zigbee2MqttLight, ZigguratError
-from hue_entertainment.zigbee.zigbee2mqtt import (
-    EXTENSION_PATH,
-    extension_source,
-    list_lights,
-    normalize_url,
-)
+from hue_entertainment.zigbee.zigbee2mqtt import list_lights, normalize_url
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -132,9 +127,3 @@ async def test_list_lights_unreachable_raises(aiohttp_server: ServerFactory) -> 
     await server.close()
     with pytest.raises(ZigguratError, match="Cannot read the lights"):
         await list_lights(url, timeout=2)
-
-
-def test_extension_is_shipped() -> None:
-    """The extension file is part of the package and exports its class."""
-    assert EXTENSION_PATH.is_file()
-    assert "export default class HueEntertainmentBridge" in extension_source()

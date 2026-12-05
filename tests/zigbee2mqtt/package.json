@@ -2,6 +2,7 @@
   "private": true,
   "description": "Runs the Zigbee2MQTT extension in tests/test_zigbee2mqtt_extension.py",
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "zigbee2mqtt-hue-entertainment": "git+https://github.com/arno0392/zigbee2mqtt-hue-entertainment.git#v1.0.0"
   }
 }

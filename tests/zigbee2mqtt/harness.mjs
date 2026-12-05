@@ -1,5 +1,6 @@
 /**
- * Runs the real Zigbee2MQTT extension against a fake Zigbee2MQTT, for tests/test_zigbee2mqtt_extension.py.
+ * Runs the real Zigbee2MQTT extension (arno0392/zigbee2mqtt-hue-entertainment) against a fake
+ * Zigbee2MQTT, for tests/test_zigbee2mqtt_extension.py.
  *
  * Usage: node harness.mjs <extension.mjs> <zstack|generic>
  *
@@ -94,7 +95,7 @@ const port = await new Promise((resolve) => {
         probe.close(() => resolve(free));
     });
 });
-// A copy next to the original keeps its relative requires; only the listen address changes.
+// The copy only changes the listen address; it resolves "ws" from the working directory.
 const source = readFileSync(extensionPath, "utf8")
     .replace(/^const PORT = \d+;/m, `const PORT = ${port};`)
     .replace(/^const HOST = "[^"]*";/m, 'const HOST = "127.0.0.1";');

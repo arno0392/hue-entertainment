@@ -1,14 +1,17 @@
 """
 Contract tests: the library's Ziggurat client against the real Zigbee2MQTT extension.
 
-The extension runs in Node under tests/zigbee2mqtt/harness.mjs, with a fake Zigbee2MQTT behind
-it. Skipped when Node or its ``ws`` package is missing (``npm install --prefix tests/zigbee2mqtt``).
+The extension (arno0392/zigbee2mqtt-hue-entertainment, pinned in tests/zigbee2mqtt/package.json)
+runs in Node under tests/zigbee2mqtt/harness.mjs, with a fake Zigbee2MQTT behind it. Skipped when
+Node or the extension is missing: run ``npm ci --prefix tests/zigbee2mqtt`` first, or point
+``HUE_Z2M_EXTENSION`` at a local copy of the extension file.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -16,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from hue_entertainment.zigbee.frames import CLUSTER_ENTERTAINMENT, CLUSTER_ON_OFF, read_attributes
-from hue_entertainment.zigbee.zigbee2mqtt import EXTENSION_PATH, list_lights
+from hue_entertainment.zigbee.zigbee2mqtt import list_lights
 from hue_entertainment.zigbee.ziggurat import (
     SEND_SUCCESS,
     DeviceJoined,
@@ -31,11 +34,15 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
 HARNESS_DIR = Path(__file__).parent / "zigbee2mqtt"
+EXTENSION_PACKAGE = HARNESS_DIR / "node_modules" / "zigbee2mqtt-hue-entertainment"
+EXTENSION = Path(
+    os.environ.get("HUE_Z2M_EXTENSION") or EXTENSION_PACKAGE / "hue-entertainment-bridge.mjs"
+)
 NODE = shutil.which("node")
 
 pytestmark = pytest.mark.skipif(
-    NODE is None or not (HARNESS_DIR / "node_modules" / "ws").is_dir(),
-    reason="needs Node and `npm install --prefix tests/zigbee2mqtt`",
+    NODE is None or not EXTENSION.is_file() or not (HARNESS_DIR / "node_modules" / "ws").is_dir(),
+    reason="needs Node and `npm ci --prefix tests/zigbee2mqtt`",
 )
 
 STRIP_NWK = 0x1234  # Hue lamp with the entertainment cluster
@@ -81,7 +88,7 @@ async def extension(request: pytest.FixtureRequest) -> AsyncIterator[Extension]:
     process = await asyncio.create_subprocess_exec(
         NODE,
         str(HARNESS_DIR / "harness.mjs"),
-        str(EXTENSION_PATH),
+        str(EXTENSION),
         request.param,
         cwd=HARNESS_DIR,
         stdin=asyncio.subprocess.PIPE,
