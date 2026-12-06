@@ -64,7 +64,5 @@ Do **not** use Google-style (`Args:`) or bullet-style (`- param:`) docstrings.
   - `frames.py` - pure ZCL encoders/decoders (Hue 0xFC01 entertainment, snapshot/restore).
   - `session.py` - `ZigbeeEntertainmentSession`: the same lifecycle facade over Zigbee.
   - `zigbee2mqtt.py` - Zigbee2MQTT backend: extension URL and its list of Hue lights. The
-    extension itself lives in arno0392/zigbee2mqtt-hue-entertainment and serves the Ziggurat
-    subset the session uses. A change to the websocket protocol in `ziggurat.py` must keep it
-    working: `tests/test_zigbee2mqtt_extension.py` runs the client against the pinned version in
-    Node (`npm ci --prefix tests/zigbee2mqtt` first; skipped without it).
+    extension itself (JavaScript, not part of this library) runs inside Zigbee2MQTT and serves
+    the Ziggurat subset the session uses; it lives in arno0392/zigbee2mqtt-hue-entertainment.

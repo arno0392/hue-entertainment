@@ -47,7 +47,5 @@ jobs:
         run: |
           python -m pip install --upgrade pip build setuptools
           pip install . .[test]
-      - name: Install the Zigbee2MQTT extension test dependencies
-        run: npm ci --prefix tests/zigbee2mqtt
       - name: Run tests
         run: pytest

@@ -9,12 +9,10 @@ through its Hue entertainment extension.
 from hue_entertainment.models import ZigbeeLight
 
 from .session import LightsBusyError, ZigbeeEntertainmentSession, read_segment_counts
-from .zigbee2mqtt import Zigbee2MqttLight
 from .ziggurat import ZigguratError
 
 __all__ = [
     "LightsBusyError",
-    "Zigbee2MqttLight",
     "ZigbeeEntertainmentSession",
     "ZigbeeLight",
     "ZigguratError",

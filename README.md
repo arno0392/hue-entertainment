@@ -172,9 +172,8 @@ session = ZigbeeEntertainmentSession(url, lights)
 - The network address of a light can change when it rejoins: read the list again before each start.
 - `list_lights()` raises `ZigguratError` when the extension does not answer: not installed,
   Zigbee2MQTT not restarted after installing it, or port 9999 not reachable.
-- The extension's safety rules (Hue endpoint 11 only, allowed clients, rate limits) are described
-  in its README. `tests/test_zigbee2mqtt_extension.py` runs this library's client against the
-  pinned version of the extension.
+- The extension's safety rules (Hue endpoint 11 only, allowed clients, rate limits) and its tests
+  live with the extension.
 
 ## API
 

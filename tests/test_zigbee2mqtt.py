@@ -8,7 +8,7 @@ import aiohttp
 import pytest
 from aiohttp import web
 
-from hue_entertainment.zigbee import Zigbee2MqttLight, ZigguratError
+from hue_entertainment import Zigbee2MqttLight, ZigguratError
 from hue_entertainment.zigbee.zigbee2mqtt import list_lights, normalize_url
 
 if TYPE_CHECKING:

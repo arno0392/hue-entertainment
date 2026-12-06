@@ -12,11 +12,12 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
-from dataclasses import dataclass
 from typing import Any, Final
 from urllib.parse import urlsplit
 
 import aiohttp
+
+from hue_entertainment.models import Zigbee2MqttLight
 
 from .ziggurat import ZigguratError
 
@@ -26,26 +27,6 @@ EXTENSION_URL: Final[str] = "https://github.com/arno0392/zigbee2mqtt-hue-enterta
 
 REQUEST_TIMEOUT_S: Final[float] = 10.0
 _IEEE_HEX_DIGITS: Final[int] = 16
-
-
-@dataclass(frozen=True)
-class Zigbee2MqttLight:
-    """
-    A Hue light as the Zigbee2MQTT extension lists it.
-
-    :param ieee: IEEE address in the form the rest of the library uses,
-        e.g. ``"00:17:88:01:0c:bf:17:c8"``.
-    :param nwk: Current network (short) address.
-    :param name: Friendly name in Zigbee2MQTT, or the IEEE address when it has none.
-    :param model: Model id, e.g. ``"LST002"``; empty when unknown.
-    :param entertainment: True when the light supports Zigbee entertainment streaming.
-    """
-
-    ieee: str
-    nwk: int
-    name: str
-    model: str = ""
-    entertainment: bool = False
 
 
 def normalize_url(value: str) -> str:
