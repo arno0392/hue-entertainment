@@ -23,7 +23,9 @@ from .ziggurat import ZigguratError
 
 DEFAULT_PORT: Final[int] = 9999
 # Where users get the extension, to show them when it is missing.
-EXTENSION_URL: Final[str] = "https://github.com/arno0392/zigbee2mqtt-hue-entertainment"
+EXTENSION_URL: Final[str] = (
+    "https://github.com/Koenkk/zigbee2mqtt-user-extensions/tree/main/unstable/hue_entertainment_bridge"
+)
 
 REQUEST_TIMEOUT_S: Final[float] = 10.0
 _IEEE_HEX_DIGITS: Final[int] = 16

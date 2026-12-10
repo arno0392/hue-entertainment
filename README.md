@@ -149,7 +149,7 @@ await session.stop()  # restores the captured state
 ### Zigbee2MQTT backend
 
 Hue lights paired with [Zigbee2MQTT](https://www.zigbee2mqtt.io/) work the same way, through the
-[Hue entertainment extension for Zigbee2MQTT](https://github.com/arno0392/zigbee2mqtt-hue-entertainment),
+[`hue_entertainment_bridge` extension](https://github.com/Koenkk/zigbee2mqtt-user-extensions/tree/main/unstable/hue_entertainment_bridge) from the Zigbee2MQTT user extensions,
 which the user installs in Zigbee2MQTT (`hue_entertainment.zigbee.zigbee2mqtt.EXTENSION_URL`). The
 extension serves the part of Ziggurat's websocket protocol the session uses (Hello, SendUnicast,
 ReceivedAps, DeviceJoined) on port 9999, so `ZigbeeEntertainmentSession` streams to it unchanged.
